@@ -99,11 +99,15 @@ The original design was deployed with a Network Load Balancer and EC2 with auto 
 
 By this point I was planning to use a CDN to cache URLs. What I hadn't realised was that the origin on its own can't handle a 100x spike in the load, so something at the edge has to absorb it. Lambda adds at most 1,000 copies of a function every 10 seconds, so going from 12k to 1.2 million requests per second would take about 20 minutes. A CDN is one way to absorb the spike. At full scale the CDN would cost about $57k a month ([decision record](https://github.com/curiousdirection/url-shortener/blob/main/docs/decisions/0007-cdn-cloudfront.md)).
 
-Since writing this article I've learnt that there is an alternative to a CDN: an edge function that looks up the short code in an edge key-value (KV) store. The function runs close to the user and the KV store keeps popular keys close to the user too, so a viral link never reaches Lambda. The catch is that edge KV stores are usually eventually consistent, so a link created a moment ago might not be found straight away. It would also mean keeping the KV store in sync with DynamoDB, or replacing DynamoDB altogether.
-
 When my LLM compared the pricing of ECS Express Mode + RDS vs Lambda + DynamoDB I realised the difference is negligible at full scale, assuming the CDN is being hit an estimated 90% of the time. Behind the CDN, the origin would cost about $1.2k a month on Lambda + DynamoDB against $0.6–0.9k on ECS + RDS. Compared to the CDN itself, that difference disappears. So, I decided to switch to Lambda + DynamoDB instead. Using Lambda and DynamoDB simplified the infrastructure even further and the practice deployment dropped from about $50 a month to about $0 because nothing bills while idle. I had to drop the counter, but generating a 7-character code was good enough. If clashes start happening we can just increase to 8 characters. Some consequences of switching to Lambda + DynamoDB were deeper vendor lock-in and cold starts.
 
 [Decision record](https://github.com/curiousdirection/url-shortener/blob/main/docs/decisions/0006-move-to-lambda-and-dynamodb.md)
+
+### A CDN isn't the only way to absorb a spike
+
+I chose a CDN because it was the only way I knew of to keep a viral link away from Lambda. Since writing this article I've learnt that there is an alternative: an edge function that looks up the short code in an edge key-value (KV) store. The function runs close to the user and the KV store keeps popular keys close to the user too, so a viral link never reaches Lambda. If the KV store doesn't have the code yet, the function can fall back to Lambda, the same way the redirect already falls back to a consistent read. The catch is keeping the KV store in sync with DynamoDB. You could even drop Lambda and DynamoDB altogether, but then there is nothing consistent to fall back to when a new link hasn't reached the edge yet.
+
+[Decision record](https://github.com/curiousdirection/url-shortener/blob/main/docs/decisions/0007-cdn-cloudfront.md)
 
 ### No Redis cache
 
