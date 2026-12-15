@@ -107,8 +107,6 @@ When my LLM compared the pricing of ECS Express Mode + RDS vs Lambda + DynamoDB 
 
 I chose a CDN because it was the only way I knew of to keep a viral link away from Lambda. Since writing this article I've learnt that there is an alternative: an edge function that looks up the short code in an edge key-value (KV) store. The function runs close to the user and the KV store keeps popular keys close to the user too, so a viral link never reaches Lambda. If the KV store doesn't have the code yet, the function can fall back to Lambda, the same way the redirect already falls back to a consistent read. The catch is keeping the KV store in sync with DynamoDB. You could even drop Lambda and DynamoDB altogether, but then there is nothing consistent to fall back to when a new link hasn't reached the edge yet.
 
-[Decision record](https://github.com/curiousdirection/url-shortener/blob/main/docs/decisions/0007-cdn-cloudfront.md)
-
 ### No Redis cache
 
 The final design doesn't involve Redis at all. With DynamoDB reads already taking single-digit milliseconds and assuming an estimated 90% CDN cache hit rate it was hard to justify adding Redis (inside a VPC).
