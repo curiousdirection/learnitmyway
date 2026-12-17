@@ -65,11 +65,13 @@
     <meta name="twitter:card" content="summary_large_image" />
     {{ with .Site.Params.xHandle }}<meta name="twitter:site" content="@{{ . }}" />{{ end }}
 
+    {{ if ne .Kind "404" }}
     <!-- Cloudflare Web Analytics -->
     <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
       data-cf-beacon='{"token": "7d4d1242c45c496383be6737fd1bb89d"}'>
     </script>
     <!-- End Cloudflare Web Analytics -->
+    {{ end }}
 
     <script type="speculationrules">
       {
