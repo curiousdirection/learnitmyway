@@ -16,9 +16,12 @@ Each post shares one concept from an article in `content/post/`. The article is 
 
 ## LinkedIn text
 
-- Short: about 60–100 words.
+- Short: about 60–100 words, not counting the last two lines.
 - Start with a short line that matches the image title, for example a question.
-- Focus on the knowledge, not on the project or the article. Mention the article only in the last line, with its link: "I learnt this building <what the article is about>: learnitmyway.com/<slug>".
+- Focus on the knowledge, not on the project or the article. Start with the general concept, then give the specific case from the article, so that readers who don't know the project can follow.
+- End with these two lines, each in its own paragraph:
+  1. The article link: "I wrote about how I applied this <pattern, idea or technique> building <what the article is about>: learnitmyway.com/<slug>".
+  2. The follow line, word for word: "I'm building classic system design problems one at a time and sharing what I learn. Follow along if that's useful to you."
 - Use the tone of voice of the articles: plain, direct, first person, no hype.
 - Do not use filler phrases that sound generated, for example "X matters more than most people think" or "That sounds great until…". State the facts.
 - Use "•" for bullets. LinkedIn has no list formatting.
