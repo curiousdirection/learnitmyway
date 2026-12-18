@@ -6,7 +6,7 @@
 
 ## Keeping up to date with library docs
 
-Before using a 3rd-party library (eg postcss), add a cited entry to the relevant file before writing code (e.g. `docs/postcss.md`).
+Before using a 3rd-party library (eg postcss), read its current docs. Add a cited entry to the relevant file (e.g. `docs/postcss.md`) only for what differs from standard knowledge, such as breaking changes, renamed options or surprising behaviour. Don't record standard usage.
 
 ## When to push
 
