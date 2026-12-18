@@ -12,7 +12,7 @@ Each post shares one concept from an article in `content/post/`. The article is 
 1. Read the article. If the user did not name a concept, list the concepts that could each be one post (one line each) and ask which one to do.
 2. Write the image content first, then the post text. The image explains the concept, so the text does not repeat it.
 3. Make the image (see below).
-4. Give the LinkedIn text and the X text, each in its own code block, so that "•" characters copy as text. Both use the same image.
+4. Give the LinkedIn text and the X text, each in its own code block, so that "•" characters copy as text. The X post and the LinkedIn post use the same image.
 
 ## LinkedIn text
 
@@ -26,10 +26,12 @@ Each post shares one concept from an article in `content/post/`. The article is 
 
 ## X text
 
-- One post of at most 280 characters. A link counts as 23 characters.
-- The same opening line and the same key point as the LinkedIn text, cut down. No bullets.
-- End with the link to the article.
-- Count the characters before you give it to the user.
+X gives less reach to posts with external links, so the link goes in a reply, not in the main post.
+
+- Main post: at most 280 characters, with no link. The same opening line and the same key point as the LinkedIn text, cut down. No bullets. It must make sense without the article.
+- Reply: one short line with the link to the article, for example "I learnt this building <what the article is about>: learnitmyway.com/<slug>". A link counts as 23 characters.
+- Give the main post and the reply each in its own code block.
+- Count the characters of both before you give them to the user.
 
 ## Image
 
