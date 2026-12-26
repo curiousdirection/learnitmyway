@@ -1,0 +1,163 @@
+const TOO_MANY_REQUESTS = 'Too many people are asking questions right now. Please try again later.'
+const REJECTED_QUESTION = 'The question could not be read. Please make it shorter or write it in a different way.'
+const FAILED = 'There is no answer right now. Please try again later.'
+
+const FENCE = /^\s*```/
+const BULLET = /^\s*[-*]\s+(.*)$/
+const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/
+const HEADING = /^#{1,6}\s+(.*)$/
+const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g
+
+function element(tag: string, text = ''): HTMLElement {
+  const created = document.createElement(tag)
+  created.textContent = text
+  return created
+}
+
+function appendInline(parent: HTMLElement, text: string): void {
+  let end = 0
+  for (const match of text.matchAll(INLINE)) {
+    const [whole, code, bold, linkText, url] = match
+    parent.append(text.slice(end, match.index))
+    if (code) {
+      parent.append(element('code', code))
+    } else if (bold) {
+      const strong = element('strong')
+      appendInline(strong, bold)
+      parent.append(strong)
+    } else {
+      const link = element('a', linkText) as HTMLAnchorElement
+      link.href = url
+      parent.append(link)
+    }
+    end = match.index + whole.length
+  }
+  parent.append(text.slice(end))
+}
+
+function renderMarkdown(markdown: string): DocumentFragment {
+  const fragment = document.createDocumentFragment()
+  let block = null as HTMLElement | null
+  let codeBlock: HTMLElement | null = null
+
+  const continueBlock = (tag: string): HTMLElement => {
+    if (block?.localName !== tag) {
+      block = element(tag)
+      fragment.append(block)
+    }
+    return block
+  }
+
+  for (const line of markdown.split(/\r?\n/)) {
+    if (FENCE.test(line)) {
+      if (codeBlock) {
+        codeBlock = null
+      } else {
+        const pre = element('pre')
+        codeBlock = element('code')
+        pre.append(codeBlock)
+        fragment.append(pre)
+      }
+      block = null
+      continue
+    }
+    if (codeBlock) {
+      codeBlock.append(`${line}\n`)
+      continue
+    }
+
+    const bullet = line.match(BULLET)
+    const numbered = line.match(NUMBERED)
+    const heading = line.match(HEADING)
+    if (bullet || numbered) {
+      const isNewList = block?.localName !== (bullet ? 'ul' : 'ol')
+      const list = continueBlock(bullet ? 'ul' : 'ol')
+      if (numbered && isNewList) {
+        (list as HTMLOListElement).start = Number(numbered[1])
+      }
+      const item = element('li')
+      appendInline(item, bullet ? bullet[1] : numbered![2])
+      list.append(item)
+    } else if (heading) {
+      block = null
+      appendInline(continueBlock('p').appendChild(element('strong')), heading[1])
+      block = null
+    } else if (line.trim() === '') {
+      if (block?.localName === 'p') {
+        block = null
+      }
+    } else {
+      const paragraph = continueBlock('p')
+      appendInline(paragraph, paragraph.hasChildNodes() ? ` ${line.trim()}` : line.trim())
+    }
+  }
+  return fragment
+}
+
+function errorMessage(status: number): string {
+  if (status === 429) {
+    return TOO_MANY_REQUESTS
+  }
+  return status === 400 ? REJECTED_QUESTION : FAILED
+}
+
+function setUp(box: HTMLElement): void {
+  const form = box.querySelector<HTMLFormElement>('.ask__form')!
+  const input = box.querySelector<HTMLInputElement>('.ask__input')!
+  const suggestion = box.querySelector<HTMLButtonElement>('.ask__suggestion')!
+  const result = box.querySelector<HTMLElement>('.ask__result')!
+  const buttons = box.querySelectorAll('button')
+  let isWaiting = false
+
+  const setWaiting = (waiting: boolean): void => {
+    isWaiting = waiting
+    buttons.forEach((button) => button.setAttribute('aria-disabled', String(waiting)))
+  }
+
+  const showError = (message: string): void => {
+    const error = element('p', message)
+    error.className = 'ask__error'
+    result.replaceChildren(error)
+  }
+
+  const ask = async (question: string): Promise<void> => {
+    setWaiting(true)
+    result.replaceChildren(element('p', 'Reading the article…'))
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ article: box.dataset.article, question }),
+      })
+      if (!response.ok) {
+        showError(errorMessage(response.status))
+        return
+      }
+      const { answer, model } = await response.json()
+      const answeredBy = element('p', `Answered by ${model}`)
+      answeredBy.className = 'ask__model'
+      result.replaceChildren(renderMarkdown(answer), answeredBy)
+    } catch {
+      showError(FAILED)
+    } finally {
+      setWaiting(false)
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const question = input.value.trim()
+    if (question && !isWaiting) {
+      ask(question)
+    }
+  })
+  suggestion.addEventListener('click', () => {
+    if (!isWaiting) {
+      input.value = suggestion.textContent!.trim()
+      form.requestSubmit()
+    }
+  })
+  box.hidden = false
+}
+
+document.querySelectorAll<HTMLElement>('.ask').forEach(setUp)

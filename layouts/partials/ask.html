@@ -1,0 +1,17 @@
+{{ if and site.Params.askUrl (not .Params.existingUrl) }}
+<section class="ask nested-links" aria-labelledby="ask-heading" data-article="https://learnitmyway.com{{ .RelPermalink }}" hidden>
+  <h2 id="ask-heading" class="ask__heading">Ask this article</h2>
+  <form class="ask__form" action="{{ site.Params.askUrl }}" method="post">
+    <label for="ask-question">Your question</label>
+    <div class="ask__row">
+      <input id="ask-question" class="ask__input" name="question" type="text" required maxlength="500" autocomplete="off" enterkeyhint="send" aria-describedby="ask-note">
+      <button type="submit" class="ask__submit">Ask</button>
+    </div>
+    <button type="button" class="ask__suggestion">Summarise this article</button>
+  </form>
+  <div class="ask__result" role="status"></div>
+  <p id="ask-note" class="ask__note">An AI model on a very low budget answers from this article only. It can be wrong.</p>
+</section>
+{{ $js := resources.Get "js/ask.ts" | js.Build (dict "minify" hugo.IsProduction "target" "es2020") }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

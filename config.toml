@@ -20,6 +20,7 @@ pygmentsUseClasses = true
   xHandle = "learnitmyway"
   repoName = "learnitmyway"
   repoBranch = "main"
+  askUrl = ""
 
 [markup]
   [markup.goldmark]
