@@ -1,4 +1,8 @@
 const TOO_MANY_REQUESTS = 'Too many people are asking questions right now. Please try again later.'
+const LIMIT_MESSAGES = new Map([
+  ['visitor_limit', 'You have reached the limit of questions for this hour. Please try again in an hour.'],
+  ['daily_limit', 'This site has reached its limit of questions for today. Please try again tomorrow.'],
+])
 const REJECTED_QUESTION = 'The question could not be read. Please make it shorter or write it in a different way.'
 const FAILED = 'There is no answer right now. Please try again later.'
 
@@ -94,11 +98,12 @@ function renderMarkdown(markdown: string): DocumentFragment {
   return fragment
 }
 
-function errorMessage(status: number): string {
-  if (status === 429) {
-    return TOO_MANY_REQUESTS
+async function errorMessage(response: Response): Promise<string> {
+  if (response.status === 429) {
+    const body = await response.json().catch(() => null)
+    return LIMIT_MESSAGES.get(body?.error) ?? TOO_MANY_REQUESTS
   }
-  return status === 400 ? REJECTED_QUESTION : FAILED
+  return response.status === 400 ? REJECTED_QUESTION : FAILED
 }
 
 function setUp(box: HTMLElement): void {
@@ -130,7 +135,7 @@ function setUp(box: HTMLElement): void {
         body: JSON.stringify({ article: box.dataset.article, question }),
       })
       if (!response.ok) {
-        showError(errorMessage(response.status))
+        showError(await errorMessage(response))
         return
       }
       const { answer, model } = await response.json()
