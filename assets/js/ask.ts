@@ -9,6 +9,7 @@ const FAILED = 'There is no answer right now. Please try again later.'
 const FENCE = /^\s*```/
 const BULLET = /^\s*[-*]\s+(.*)$/
 const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/
+const QUOTE = /^\s*>\s?(.*)$/
 const HEADING = /^#{1,6}\s+(.*)$/
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g
 
@@ -72,6 +73,7 @@ function renderMarkdown(markdown: string): DocumentFragment {
 
     const bullet = line.match(BULLET)
     const numbered = line.match(NUMBERED)
+    const quote = line.match(QUOTE)
     const heading = line.match(HEADING)
     if (bullet || numbered) {
       const isNewList = block?.localName !== (bullet ? 'ul' : 'ol')
@@ -87,12 +89,13 @@ function renderMarkdown(markdown: string): DocumentFragment {
       appendInline(continueBlock('p').appendChild(element('strong')), heading[1])
       block = null
     } else if (line.trim() === '') {
-      if (block?.localName === 'p') {
+      if (block?.localName === 'p' || block?.localName === 'blockquote') {
         block = null
       }
     } else {
-      const paragraph = continueBlock('p')
-      appendInline(paragraph, paragraph.hasChildNodes() ? ` ${line.trim()}` : line.trim())
+      const container = continueBlock(quote ? 'blockquote' : 'p')
+      const text = (quote ? quote[1] : line).trim()
+      appendInline(container, container.hasChildNodes() ? ` ${text}` : text)
     }
   }
   return fragment
