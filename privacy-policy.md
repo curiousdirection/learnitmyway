@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: 10 October 2026_
+_Last updated: 26 December 2026_
 
 This blog does not use cookies, does not track you across other websites and does not sell or share personal information.
 
@@ -9,6 +9,7 @@ This blog does not use cookies, does not track you across other websites and doe
 - **Analytics:** We use [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) to see aggregate statistics such as page views, referrers, browser type and country. It does not use cookies or fingerprinting. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
 - **Hosting:** The site is hosted by [Netlify](https://www.netlify.com/), which processes requests (including your IP address) and may keep server logs. See [Netlify's privacy policy](https://www.netlify.com/privacy/).
 - **Images:** Some images are served by [Cloudinary](https://cloudinary.com/), so your browser requests them directly from Cloudinary. See [Cloudinary's privacy policy](https://cloudinary.com/privacy).
+- **Question box:** If an article has a question box and you use it, your question and your IP address are sent to our server at [Amazon Web Services (AWS)](https://aws.amazon.com/) in Sweden. An AI model at AWS writes the answer, and AWS may process your question in other countries to do this. AWS states that this model runs with [zero data retention](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) and that your data is not used to train models. To limit the number of questions, we store a count with a hash of your IP address and the hour, made with a secret key. AWS deletes it automatically after the hour ends, usually within a few days. We keep logs for 30 days with the article, the response time and the cost of each answer, and any error messages. Please do not enter personal information. See [AWS's privacy policy](https://aws.amazon.com/privacy/).
 
 Links to other websites are not covered by this policy.
 

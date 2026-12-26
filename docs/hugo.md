@@ -20,6 +20,14 @@ Sources: https://gohugo.io/functions/images/text/, https://gohugo.io/functions/i
 - `images.Filter` / `.Filter` apply filters and the result is cached under `resources/_gen`
 - The font is Inter Bold 4.1 from https://github.com/rsms/inter/releases/tag/v4.1 (SIL Open Font License, see `Licenses/Inter`)
 
+## js.Build
+
+Sources: https://github.com/gohugoio/hugo/blob/v0.147.9/docs/content/en/functions/js/Build.md, https://github.com/gohugoio/hugo/blob/v0.147.9/docs/content/en/configuration/introduction.md (Hugo 0.147.9)
+
+- `js.Build` runs the esbuild that is inside Hugo, so TypeScript needs no `package.json`. It removes the types but does not check them
+- `target` sets the language level of the output (default `esnext`), and `minify` makes the file smaller
+- An environment variable such as `HUGO_PARAMS_ASKURL` overrides `askUrl` under `[params]`. The question box is only in the pages when `askUrl` has a value
+
 ## Image render hook
 
 Source: https://github.com/gohugoio/hugo/blob/v0.147.9/docs/content/en/render-hooks/images.md (Hugo 0.147.9)
