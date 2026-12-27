@@ -8,7 +8,7 @@
   HUGO_ENV = "production"
 
 [context.preview.environment]
-  HUGO_BASEURL = "https://preview--learnitmyway.netlify.com/"
+  HUGO_BASEURL = "https://preview--learnitmyway.netlify.app/"
 
 [context.production.environment]
   HUGO_BASEURL = "https://learnitmyway.com/"

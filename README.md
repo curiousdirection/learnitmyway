@@ -18,7 +18,7 @@ Netlify does not build a preview for each pull request. To preview a branch, pus
 git push -f origin HEAD:preview
 ```
 
-Netlify builds it at https://preview--learnitmyway.netlify.com/.
+Netlify builds it at https://preview--learnitmyway.netlify.app/.
 
 ## Useful commands
 
