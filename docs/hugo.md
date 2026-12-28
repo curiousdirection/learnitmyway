@@ -45,3 +45,11 @@ Sources: https://gohugo.io/functions/os/fileexists/, https://gohugo.io/functions
 - `path.Ext PATH` returns the extension with its dot (`.png`), or an empty string when the last element has no dot
 - `strings.TrimSuffix SUFFIX STRING` takes the suffix first and returns the string unchanged if it doesn't end with it
 - The image render hook checks for `static/<path>-dark.<ext>` next to a root-relative image and, when it exists, renders both, shown by theme with `.image--light` and `.image--dark`
+
+## Hiding a page from search engines
+
+Sources: https://gohugo.io/templates/sitemap/, https://developers.google.com/search/docs/crawling-indexing/block-indexing (Hugo 0.147.9)
+
+- `sitemap.disable: true` in front matter leaves the page out of `sitemap.xml`
+- `noindex: true` in front matter is our own parameter. `layouts/_default/baseof.html` reads it to set the robots tag
+- Do not also block the page in `layouts/robots.txt`, because a crawler must read the page to see `noindex`
