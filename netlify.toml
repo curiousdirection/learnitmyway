@@ -9,6 +9,7 @@
 
 [context.preview.environment]
   HUGO_BASEURL = "https://preview--learnitmyway.netlify.app/"
+  HUGO_PARAMS_ASKURL = "https://md4mzq5mg7ckcs3n7gjfadeoru0lfneo.lambda-url.eu-north-1.on.aws/"
 
 [context.production.environment]
   HUGO_BASEURL = "https://learnitmyway.com/"
