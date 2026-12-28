@@ -509,6 +509,20 @@ article img {
   font-size: 1.1rem;
   line-height: 1.25;
 }
+.ask__beta {
+  padding: 0.15em 0.55em;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ask__heading .ask__beta {
+  margin-left: 0.35rem;
+  color: var(--ask-text);
+  vertical-align: middle;
+}
 .ask__close {
   display: flex;
   align-items: center;
