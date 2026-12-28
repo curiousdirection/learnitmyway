@@ -5,6 +5,9 @@ date: 2020-01-12
 excerpt: A coding challenge for potential candidates.
 url: coding-challenge
 canonical: true
+noindex: true
+sitemap:
+  disable: true
 extraContent:
   - {url: "https://learnitmyway.com/learn-ds-algorithms/",
   title: "Learn Data Structures and Algorithms with these resources"}
