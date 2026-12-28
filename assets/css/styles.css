@@ -5,6 +5,8 @@
   --ink: #1f2a44;
   --ink-soft: #4a5368;
   --accent: #c8102e;
+  --ask: #17696a;
+  --ask-text: #0f5253;
   --code-background: #f4eddc;
   --toggle-knob-x: 0;
   --toggle-sun: var(--paper);
@@ -38,6 +40,8 @@
     --ink: #f3ead8;
     --ink-soft: #c4bba9;
     --accent: #ff8a8a;
+    --ask: #7cc9c3;
+    --ask-text: #a5dfda;
     --code-background: #26231e;
     --toggle-knob-x: 26px;
     --toggle-sun: var(--ink);
@@ -53,6 +57,8 @@
   --ink: #f3ead8;
   --ink-soft: #c4bba9;
   --accent: #ff8a8a;
+  --ask: #7cc9c3;
+  --ask-text: #a5dfda;
   --code-background: #26231e;
   --toggle-knob-x: 26px;
   --toggle-sun: var(--ink);
@@ -449,7 +455,7 @@ article img {
   padding: 0 1.1rem;
   border: 1.5px solid var(--paper);
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--ask);
   color: var(--paper);
   font-family: var(--sans);
   font-size: 0.85rem;
@@ -458,7 +464,7 @@ article img {
   cursor: pointer;
   transition: background-color 0.15s ease-in;
   &:hover {
-    background: var(--accent);
+    background: var(--ink);
   }
   &[hidden] {
     display: none;
@@ -476,6 +482,7 @@ article img {
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1.5px solid var(--ink);
+  border-top: 6px solid var(--ask);
   border-radius: 0.75rem;
   background: var(--paper);
   color: var(--ink);
@@ -484,7 +491,7 @@ article img {
   @media screen and (max-width: 576px) {
     inset: auto 0 0;
     width: auto;
-    border-width: 1.5px 0 0;
+    border-width: 6px 0 0;
     border-radius: 0.75rem 0.75rem 0 0;
   }
 }
@@ -515,7 +522,7 @@ article img {
   color: var(--ink);
   cursor: pointer;
   &:hover {
-    color: var(--accent);
+    color: var(--ask);
   }
 }
 .ask__form {
@@ -562,8 +569,8 @@ article img {
   color: var(--paper);
   font-weight: 600;
   &:hover:not([aria-disabled='true']) {
-    border-color: var(--accent);
-    background: var(--accent);
+    border-color: var(--ask);
+    background: var(--ask);
   }
 }
 .ask__suggestion {
@@ -571,13 +578,13 @@ article img {
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.75rem;
-  border-color: var(--accent);
+  border-color: var(--ask);
   border-radius: 999px;
-  background: transparent;
-  color: var(--accent);
+  background: color-mix(in srgb, var(--paper), var(--ask) 22%);
+  color: var(--ask-text);
   font-weight: 600;
   &:hover:not([aria-disabled='true']) {
-    background: var(--accent);
+    background: var(--ask);
     color: var(--paper);
   }
 }
