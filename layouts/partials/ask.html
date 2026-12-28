@@ -1,17 +1,31 @@
 {{ if and site.Params.askUrl (not .Params.existingUrl) }}
-<section class="ask nested-links" aria-labelledby="ask-heading" data-article="https://learnitmyway.com{{ .RelPermalink }}" hidden>
-  <h2 id="ask-heading" class="ask__heading">Ask this article</h2>
-  <form class="ask__form" action="{{ site.Params.askUrl }}" method="post">
-    <label for="ask-question">Your question</label>
-    <div class="ask__row">
-      <input id="ask-question" class="ask__input" name="question" type="text" required maxlength="500" autocomplete="off" enterkeyhint="send" aria-describedby="ask-note">
-      <button type="submit" class="ask__submit">Ask</button>
+<div class="ask nested-links" data-article="https://learnitmyway.com{{ .RelPermalink }}" hidden>
+  <button type="button" class="ask__open" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>
+    Ask this article
+  </button>
+  <dialog class="ask__panel" aria-labelledby="ask-heading" tabindex="-1">
+    <div class="ask__header">
+      <h2 id="ask-heading" class="ask__heading">Ask this article</h2>
+      <button type="button" class="ask__close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <button type="button" class="ask__suggestion">Summarise this article</button>
-  </form>
-  <div class="ask__result" role="status"></div>
-  <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong.</p>
-</section>
+    <form class="ask__form" action="{{ site.Params.askUrl }}" method="post">
+      <label for="ask-question">Your question</label>
+      <div class="ask__row">
+        <input id="ask-question" class="ask__input" name="question" type="text" required maxlength="500" autocomplete="off" enterkeyhint="send" aria-describedby="ask-note">
+        <button type="submit" class="ask__submit">Ask</button>
+      </div>
+      <button type="button" class="ask__suggestion">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>
+        Summarise this article
+      </button>
+    </form>
+    <div class="ask__result" role="status"></div>
+    <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong.</p>
+  </dialog>
+</div>
 {{ $js := resources.Get "js/ask.ts" | js.Build (dict "minify" hugo.IsProduction "target" "es2020") }}
 <script src="{{ $js.RelPermalink }}" defer></script>
 {{ end }}
