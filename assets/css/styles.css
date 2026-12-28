@@ -608,6 +608,14 @@ article img {
 .ask__result {
   overflow-wrap: anywhere;
 }
+.ask__result blockquote {
+  border-left-color: var(--ask);
+}
+.ask__result a:hover,
+.ask__result a:focus-visible {
+  color: var(--ask);
+  text-decoration-color: var(--ask);
+}
 .ask__error {
   color: var(--accent);
 }
