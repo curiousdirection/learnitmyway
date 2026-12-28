@@ -5,6 +5,7 @@ const LIMIT_MESSAGES = new Map([
 ])
 const REJECTED_QUESTION = 'The question could not be read. Please make it shorter or write it in a different way.'
 const FAILED = 'There is no answer right now. Please try again later.'
+const STOPPED = 'The answer stopped early. Please try again.'
 
 const FENCE = /^\s*```/
 const BULLET = /^\s*[-*]\s+(.*)$/
@@ -109,6 +110,23 @@ async function errorMessage(response: Response): Promise<string> {
   return response.status === 400 ? REJECTED_QUESTION : FAILED
 }
 
+async function* readLines(response: Response): AsyncGenerator<{ text?: string; model?: string; error?: string }> {
+  const reader = response.body!.getReader()
+  const decoder = new TextDecoder()
+  let rest = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) {
+      return
+    }
+    const lines = (rest + decoder.decode(value, { stream: true })).split('\n')
+    rest = lines.pop()!
+    for (const line of lines) {
+      yield JSON.parse(line)
+    }
+  }
+}
+
 function setUp(box: HTMLElement): void {
   const openButton = box.querySelector<HTMLButtonElement>('.ask__open')!
   const closeButton = box.querySelector<HTMLButtonElement>('.ask__close')!
@@ -126,15 +144,16 @@ function setUp(box: HTMLElement): void {
     buttons.forEach((button) => button.setAttribute('aria-disabled', String(waiting)))
   }
 
-  const showError = (message: string): void => {
+  const showError = (message: string, partialAnswer = ''): void => {
     const error = element('p', message)
     error.className = 'ask__error'
-    result.replaceChildren(error)
+    result.replaceChildren(renderMarkdown(partialAnswer), error)
   }
 
   const ask = async (question: string): Promise<void> => {
     setWaiting(true)
     result.replaceChildren(element('p', 'Reading the article…'))
+    let answer = ''
     try {
       const response = await fetch(form.action, {
         method: 'POST',
@@ -145,13 +164,23 @@ function setUp(box: HTMLElement): void {
         showError(await errorMessage(response))
         return
       }
-      const { answer, model } = await response.json()
-      const answeredBy = element('p', `Answered by ${model}`)
-      answeredBy.className = 'ask__model'
-      result.replaceChildren(renderMarkdown(answer), answeredBy)
+      result.setAttribute('aria-busy', 'true')
+      for await (const { text, model } of readLines(response)) {
+        if (text) {
+          answer += text
+          result.replaceChildren(renderMarkdown(answer))
+        } else if (model) {
+          const answeredBy = element('p', `Answered by ${model}`)
+          answeredBy.className = 'ask__model'
+          result.append(answeredBy)
+          return
+        }
+      }
+      showError(STOPPED, answer)
     } catch {
-      showError(FAILED)
+      showError(answer ? STOPPED : FAILED, answer)
     } finally {
+      result.setAttribute('aria-busy', 'false')
       setWaiting(false)
     }
   }
