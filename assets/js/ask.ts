@@ -122,6 +122,7 @@ function setUp(box: HTMLElement): void {
   const rating = box.querySelector<HTMLElement>('.ask__rating')!
   const thumbs = rating.querySelectorAll<HTMLButtonElement>('.ask__thumb')
   const ratingStatus = rating.querySelector<HTMLElement>('.ask__rating-status')!
+  const answeredBy = box.querySelector<HTMLElement>('.ask__model')!
   const buttons = form.querySelectorAll('button')
   const hasTouchKeyboard = window.matchMedia('(pointer: coarse)').matches
   let isWaiting = false
@@ -171,6 +172,7 @@ function setUp(box: HTMLElement): void {
     setWaiting(true)
     answerId = ''
     rating.hidden = true
+    answeredBy.hidden = true
     result.replaceChildren(element('p', 'Reading the article…'))
     try {
       const response = await post({ article: box.dataset.article, question })
@@ -179,9 +181,9 @@ function setUp(box: HTMLElement): void {
         return
       }
       const { answer_id, answer, model } = await response.json()
-      const answeredBy = element('p', `Answered by ${model}`)
-      answeredBy.className = 'ask__model'
-      result.replaceChildren(renderMarkdown(answer), answeredBy)
+      result.replaceChildren(renderMarkdown(answer))
+      answeredBy.textContent = `Answered by ${model}`
+      answeredBy.hidden = false
       answerId = answer_id
       setRating(null)
       rating.hidden = false
