@@ -110,11 +110,15 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 function setUp(box: HTMLElement): void {
+  const openButton = box.querySelector<HTMLButtonElement>('.ask__open')!
+  const closeButton = box.querySelector<HTMLButtonElement>('.ask__close')!
+  const panel = box.querySelector<HTMLDialogElement>('.ask__panel')!
   const form = box.querySelector<HTMLFormElement>('.ask__form')!
   const input = box.querySelector<HTMLInputElement>('.ask__input')!
   const suggestion = box.querySelector<HTMLButtonElement>('.ask__suggestion')!
   const result = box.querySelector<HTMLElement>('.ask__result')!
-  const buttons = box.querySelectorAll('button')
+  const buttons = form.querySelectorAll('button')
+  const hasTouchKeyboard = window.matchMedia('(pointer: coarse)').matches
   let isWaiting = false
 
   const setWaiting = (waiting: boolean): void => {
@@ -152,10 +156,33 @@ function setUp(box: HTMLElement): void {
     }
   }
 
+  const open = (): void => {
+    panel.show()
+    openButton.hidden = true
+    const firstFocus = hasTouchKeyboard ? panel : input
+    firstFocus.focus()
+  }
+
+  const close = (): void => {
+    openButton.hidden = false
+    panel.close()
+    openButton.focus()
+  }
+
+  openButton.addEventListener('click', open)
+  closeButton.addEventListener('click', close)
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.isComposing) {
+      close()
+    }
+  })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     const question = input.value.trim()
     if (question && !isWaiting) {
+      if (hasTouchKeyboard) {
+        input.blur()
+      }
       ask(question)
     }
   })
