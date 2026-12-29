@@ -24,7 +24,7 @@
       </button>
     </form>
     <div class="ask__result" role="status"></div>
-    <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong.</p>
+    <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong. We save questions and answers for about 30 days to improve the answers. Please do not enter personal information.</p>
   </dialog>
 </div>
 {{ $js := resources.Get "js/ask.ts" | js.Build (dict "minify" hugo.IsProduction "target" "es2020") }}
