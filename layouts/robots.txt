@@ -5,5 +5,3 @@ User-agent: *
 {{ else }}
   Disallow: /
 {{ end }}
-
-Disallow: /coding-challenge
