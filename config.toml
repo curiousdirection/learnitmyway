@@ -20,7 +20,7 @@ pygmentsUseClasses = true
   xHandle = "learnitmyway"
   repoName = "learnitmyway"
   repoBranch = "main"
-  askUrl = ""
+  askUrl = "https://md4mzq5mg7ckcs3n7gjfadeoru0lfneo.lambda-url.eu-north-1.on.aws/"
 
 [markup]
   [markup.goldmark]
