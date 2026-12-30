@@ -4,8 +4,9 @@
   --paper: #fffaf0;
   --ink: #1f2a44;
   --ink-soft: #4a5368;
-  --accent: #c8102e;
-  --ask: #17696a;
+  --accent: #17696a;
+  --error: #c8102e;
+  --ask: var(--accent);
   --ask-text: #0f5253;
   --code-background: #f4eddc;
   --toggle-knob-x: 0;
@@ -39,8 +40,8 @@
     --paper: #1b1915;
     --ink: #f3ead8;
     --ink-soft: #c4bba9;
-    --accent: #ff8a8a;
-    --ask: #7cc9c3;
+    --accent: #7cc9c3;
+    --error: #ff8a8a;
     --ask-text: #a5dfda;
     --code-background: #26231e;
     --toggle-knob-x: 26px;
@@ -56,8 +57,8 @@
   --paper: #1b1915;
   --ink: #f3ead8;
   --ink-soft: #c4bba9;
-  --accent: #ff8a8a;
-  --ask: #7cc9c3;
+  --accent: #7cc9c3;
+  --error: #ff8a8a;
   --ask-text: #a5dfda;
   --code-background: #26231e;
   --toggle-knob-x: 26px;
@@ -653,7 +654,7 @@ article img {
   transform: rotate(180deg);
 }
 .ask__error {
-  color: var(--accent);
+  color: var(--error);
 }
 .ask__model,
 .ask__note {
