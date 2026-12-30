@@ -616,6 +616,42 @@ article img {
   color: var(--ask);
   text-decoration-color: var(--ask);
 }
+.ask__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  &[hidden] {
+    display: none;
+  }
+}
+.ask__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ask);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ask-text);
+  cursor: pointer;
+  &:hover:not([aria-disabled='true']),
+  &[aria-pressed='true'] {
+    background: var(--ask);
+    color: var(--paper);
+  }
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+.ask__thumb--down svg {
+  transform: rotate(180deg);
+}
 .ask__error {
   color: var(--accent);
 }

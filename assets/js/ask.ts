@@ -5,6 +5,8 @@ const LIMIT_MESSAGES = new Map([
 ])
 const REJECTED_QUESTION = 'The question could not be read. Please make it shorter or write it in a different way.'
 const FAILED = 'There is no answer right now. Please try again later.'
+const RATING_SAVED = 'Thank you!'
+const RATING_FAILED = 'Your rating was not saved. Please try again.'
 
 const FENCE = /^\s*```/
 const BULLET = /^\s*[-*]\s+(.*)$/
@@ -117,13 +119,47 @@ function setUp(box: HTMLElement): void {
   const input = box.querySelector<HTMLInputElement>('.ask__input')!
   const suggestion = box.querySelector<HTMLButtonElement>('.ask__suggestion')!
   const result = box.querySelector<HTMLElement>('.ask__result')!
+  const rating = box.querySelector<HTMLElement>('.ask__rating')!
+  const thumbs = rating.querySelectorAll<HTMLButtonElement>('.ask__thumb')
+  const ratingStatus = rating.querySelector<HTMLElement>('.ask__rating-status')!
+  const answeredBy = box.querySelector<HTMLElement>('.ask__model')!
   const buttons = form.querySelectorAll('button')
   const hasTouchKeyboard = window.matchMedia('(pointer: coarse)').matches
   let isWaiting = false
+  let answerId = ''
+  let isRated = false
 
   const setWaiting = (waiting: boolean): void => {
     isWaiting = waiting
     buttons.forEach((button) => button.setAttribute('aria-disabled', String(waiting)))
+  }
+
+  const post = (content: object): Promise<Response> =>
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(content),
+    })
+
+  const setRating = (chosen: HTMLButtonElement | null, message = ''): void => {
+    isRated = chosen !== null
+    thumbs.forEach((thumb) => {
+      thumb.setAttribute('aria-pressed', String(thumb === chosen))
+      thumb.setAttribute('aria-disabled', String(isRated))
+    })
+    ratingStatus.textContent = message
+  }
+
+  const rate = async (thumb: HTMLButtonElement): Promise<void> => {
+    const ratedId = answerId
+    setRating(thumb)
+    const isSaved = await post({ answer_id: ratedId, rating: thumb.dataset.rating }).then(
+      (response) => response.ok,
+      () => false,
+    )
+    if (ratedId === answerId) {
+      setRating(isSaved ? thumb : null, isSaved ? RATING_SAVED : RATING_FAILED)
+    }
   }
 
   const showError = (message: string): void => {
@@ -134,21 +170,23 @@ function setUp(box: HTMLElement): void {
 
   const ask = async (question: string): Promise<void> => {
     setWaiting(true)
+    answerId = ''
+    rating.hidden = true
+    answeredBy.hidden = true
     result.replaceChildren(element('p', 'Reading the article…'))
     try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ article: box.dataset.article, question }),
-      })
+      const response = await post({ article: box.dataset.article, question })
       if (!response.ok) {
         showError(await errorMessage(response))
         return
       }
-      const { answer, model } = await response.json()
-      const answeredBy = element('p', `Answered by ${model}`)
-      answeredBy.className = 'ask__model'
-      result.replaceChildren(renderMarkdown(answer), answeredBy)
+      const { answer_id, answer, model } = await response.json()
+      result.replaceChildren(renderMarkdown(answer))
+      answeredBy.textContent = `Answered by ${model}`
+      answeredBy.hidden = false
+      answerId = answer_id
+      setRating(null)
+      rating.hidden = false
     } catch {
       showError(FAILED)
     } finally {
@@ -192,6 +230,13 @@ function setUp(box: HTMLElement): void {
       form.requestSubmit()
     }
   })
+  thumbs.forEach((thumb) =>
+    thumb.addEventListener('click', () => {
+      if (!isRated) {
+        rate(thumb)
+      }
+    }),
+  )
   box.hidden = false
 }
 
