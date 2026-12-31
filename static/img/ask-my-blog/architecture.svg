@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" width="1000" height="510" role="img" aria-labelledby="title">
+  <title id="title">Ask my blog architecture: the question box calls a Lambda function, which counts the question in DynamoDB, asks a model on Amazon Bedrock and saves the question and answer in CloudWatch. GitHub Actions deploys the code and the blog articles.</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12px; fill: #59636e; text-anchor: middle; }
+    .t { font-size: 14px; fill: #1f2328; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+    .box { fill: #f6f8fa; stroke: #57606a; stroke-width: 1.5; }
+    .rim { fill: none; stroke: #57606a; stroke-width: 1.5; }
+    .group { fill: none; stroke: #8c959f; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .edge { fill: none; stroke: #57606a; stroke-width: 1.5; }
+    .back { stroke-dasharray: 5 4; }
+    .head { fill: #57606a; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #9198a1; }
+      .t { fill: #e6edf3; }
+      .box { fill: #161b22; stroke: #8b949e; }
+      .rim, .edge { stroke: #8b949e; }
+      .group { stroke: #6e7681; }
+      .head { fill: #8b949e; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="10" y="190" width="170" height="100" rx="6"/>
+  <text class="t" x="95" y="227">Question box</text>
+  <text x="95" y="249">on each article of</text>
+  <text x="95" y="266">learnitmyway.com</text>
+
+  <line class="edge" x1="180" y1="230" x2="418" y2="230" marker-end="url(#head)"/>
+  <text x="290" y="205">POST article + chat</text>
+  <text x="290" y="221">or a rating</text>
+  <line class="edge back" x1="420" y1="250" x2="182" y2="250" marker-end="url(#head)"/>
+  <text x="290" y="268">answer, or 429 at a limit</text>
+
+  <rect class="group" x="400" y="80" width="250" height="305" rx="8"/>
+  <text x="525" y="101">Lambda function (function URL, HTTPS)</text>
+  <rect class="box" x="420" y="115" width="210" height="50" rx="6"/>
+  <text class="t mono" x="525" y="136">limits.py</text>
+  <text x="525" y="154">10 questions per visitor and hour</text>
+  <line class="edge" x1="525" y1="215" x2="525" y2="167" marker-end="url(#head)"/>
+  <text x="535" y="195" style="text-anchor: start">1. count</text>
+  <rect class="box" x="420" y="215" width="210" height="50" rx="6"/>
+  <text class="t mono" x="525" y="236">api.py</text>
+  <text x="525" y="254">checks input, finds the article</text>
+  <line class="edge" x1="525" y1="265" x2="525" y2="313" marker-end="url(#head)"/>
+  <text x="535" y="293" style="text-anchor: start">2. ask</text>
+  <rect class="box" x="420" y="315" width="210" height="50" rx="6"/>
+  <text class="t mono" x="525" y="336">answer.py</text>
+  <text x="525" y="354">prompt with the whole article</text>
+
+  <path class="edge" d="M630,128 H690 V45 H798" marker-end="url(#head)"/>
+  <text x="733" y="35">too many questions</text>
+  <rect class="box" x="800" y="20" width="190" height="50" rx="6"/>
+  <text class="t" x="895" y="41">SNS</text>
+  <text x="895" y="59">email to the author</text>
+
+  <line class="edge" x1="630" y1="150" x2="798" y2="150" marker-end="url(#head)"/>
+  <text x="725" y="142">UpdateItem: add 1</text>
+  <path class="box" d="M800,113 a95,8 0 0 1 190,0 v64 a95,8 0 0 1 -190,0 Z"/>
+  <path class="rim" d="M800,113 a95,8 0 0 0 190,0"/>
+  <text class="t" x="895" y="147">DynamoDB</text>
+  <text x="895" y="165">counters, no IP addresses</text>
+
+  <line class="edge" x1="630" y1="240" x2="798" y2="240" marker-end="url(#head)"/>
+  <text x="725" y="232">3. save, also ratings</text>
+  <rect class="box" x="800" y="215" width="190" height="50" rx="6"/>
+  <text class="t" x="895" y="236">CloudWatch</text>
+  <text x="895" y="254">30-day log, dashboard</text>
+
+  <line class="edge" x1="630" y1="330" x2="798" y2="330" marker-end="url(#head)"/>
+  <text x="725" y="322">article + chat</text>
+  <line class="edge back" x1="800" y1="350" x2="632" y2="350" marker-end="url(#head)"/>
+  <text x="725" y="368">answer</text>
+  <rect class="box" x="800" y="315" width="190" height="50" rx="6"/>
+  <text class="t" x="895" y="336">Amazon Bedrock</text>
+  <text x="895" y="354">Amazon Ergo 1.0</text>
+
+  <rect class="box" x="10" y="445" width="170" height="50" rx="6"/>
+  <text class="t" x="95" y="466">Blog articles</text>
+  <text x="95" y="484">Markdown on GitHub</text>
+  <line class="edge" x1="180" y1="470" x2="218" y2="470" marker-end="url(#head)"/>
+  <rect class="box" x="220" y="445" width="160" height="50" rx="6"/>
+  <text class="t" x="300" y="466">GitHub Actions</text>
+  <text x="300" y="484">each merge, each day</text>
+  <line class="edge" x1="380" y1="470" x2="418" y2="470" marker-end="url(#head)"/>
+  <rect class="box" x="420" y="445" width="210" height="50" rx="6"/>
+  <text class="t" x="525" y="466">CodeBuild</text>
+  <text x="525" y="484">runs the deploy job</text>
+  <line class="edge" x1="525" y1="445" x2="525" y2="387" marker-end="url(#head)"/>
+  <text x="535" y="420" style="text-anchor: start">new code and articles</text>
+</svg>
