@@ -8,34 +8,42 @@
   <dialog class="ask__panel" aria-labelledby="ask-heading" tabindex="-1">
     <div class="ask__header">
       <h2 id="ask-heading" class="ask__heading">Ask this article <span class="ask__beta">Beta</span></h2>
+      <button type="button" class="ask__new" hidden>New chat</button>
       <button type="button" class="ask__close" aria-label="Close">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <form class="ask__form" action="{{ site.Params.askUrl }}" method="post">
-      <label for="ask-question">Your question</label>
-      <div class="ask__row">
-        <input id="ask-question" class="ask__input" name="question" type="text" required maxlength="500" autocomplete="off" enterkeyhint="send" aria-describedby="ask-note">
-        <button type="submit" class="ask__submit">Ask</button>
-      </div>
+    <div class="ask__messages">
+      <p class="ask__bubble">What would you like to know about this article?</p>
       <button type="button" class="ask__suggestion">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>
         Summarise this article
       </button>
-    </form>
-    <div class="ask__result" role="status"></div>
-    <div class="ask__rating" role="group" aria-labelledby="ask-rating-question" hidden>
-      <span id="ask-rating-question">Was this answer helpful?</span>
-      <button type="button" class="ask__thumb" data-rating="up" aria-label="Thumbs up" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg>
-      </button>
-      <button type="button" class="ask__thumb ask__thumb--down" data-rating="down" aria-label="Thumbs down" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg>
-      </button>
-      <span class="ask__rating-status" role="status"></span>
+      <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong. We save questions, answers and ratings for about 30 days to improve the answers. Please do not enter personal information.</p>
+      <div class="ask__chat" role="log" aria-label="Chat"></div>
+      <div class="ask__rating" hidden>
+        <div class="ask__thumbs" role="group" aria-label="Was this answer helpful?">
+          <button type="button" class="ask__thumb" data-rating="up" aria-label="Thumbs up" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg>
+          </button>
+          <button type="button" class="ask__thumb ask__thumb--down" data-rating="down" aria-label="Thumbs down" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg>
+          </button>
+        </div>
+        <span class="ask__rating-status" role="status"></span>
+        <span class="ask__model"></span>
+      </div>
     </div>
-    <p class="ask__model" hidden></p>
-    <p id="ask-note" class="ask__note">A low-cost AI model answers from this article only. It can be wrong. We save questions, answers and ratings for about 30 days to improve the answers. Please do not enter personal information.</p>
+    <form class="ask__form" action="{{ site.Params.askUrl }}" method="post">
+      <input class="ask__input" name="question" type="text" required maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Ask a question" aria-label="Your question" aria-describedby="ask-note">
+      <button type="submit" class="ask__submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </form>
+    <div class="ask__limit" hidden>
+      <p>This chat has reached its limit of 5 questions.</p>
+      <button type="button" class="ask__new">Start a new chat</button>
+    </div>
   </dialog>
 </div>
 {{ $js := resources.Get "js/ask.ts" | js.Build (dict "minify" hugo.IsProduction "target" "es2020") }}
