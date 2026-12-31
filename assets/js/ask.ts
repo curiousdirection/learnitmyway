@@ -5,8 +5,8 @@ const LIMIT_MESSAGES = new Map([
 ])
 const REJECTED_QUESTION = 'The question could not be read. Please make it shorter or write it in a different way.'
 const FAILED = 'There is no answer right now. Please try again later.'
-const FIRST_QUESTION_LABEL = 'Your question'
-const FOLLOW_UP_LABEL = 'Ask a follow-up question'
+const FIRST_PLACEHOLDER = 'Ask a question'
+const FOLLOW_UP_PLACEHOLDER = 'Ask a follow-up question'
 const MAX_QUESTIONS_PER_CHAT = 5
 const RATING_SAVED = 'Thank you!'
 const RATING_FAILED = 'Your rating was not saved. Please try again.'
@@ -123,17 +123,16 @@ function setUp(box: HTMLElement): void {
   const form = box.querySelector<HTMLFormElement>('.ask__form')!
   const input = box.querySelector<HTMLInputElement>('.ask__input')!
   const suggestion = box.querySelector<HTMLButtonElement>('.ask__suggestion')!
-  const label = box.querySelector<HTMLElement>('.ask__label')!
-  const row = box.querySelector<HTMLElement>('.ask__row')!
   const limit = box.querySelector<HTMLElement>('.ask__limit')!
-  const newChatButton = box.querySelector<HTMLButtonElement>('.ask__new')!
-  const header = box.querySelector<HTMLElement>('.ask__header')!
+  const newChatButtons = box.querySelectorAll<HTMLButtonElement>('.ask__new')
+  const headerNewChat = box.querySelector<HTMLButtonElement>('.ask__header .ask__new')!
+  const messages = box.querySelector<HTMLElement>('.ask__messages')!
   const chat = box.querySelector<HTMLElement>('.ask__chat')!
   const rating = box.querySelector<HTMLElement>('.ask__rating')!
   const thumbs = rating.querySelectorAll<HTMLButtonElement>('.ask__thumb')
   const ratingStatus = rating.querySelector<HTMLElement>('.ask__rating-status')!
   const answeredBy = box.querySelector<HTMLElement>('.ask__model')!
-  const buttons = form.querySelectorAll('button')
+  const buttons = box.querySelectorAll('.ask__submit, .ask__suggestion, .ask__new')
   const hasTouchKeyboard = window.matchMedia('(pointer: coarse)').matches
   let earlier: Message[] = []
   let isWaiting = false
@@ -174,7 +173,7 @@ function setUp(box: HTMLElement): void {
   }
 
   const focusFirst = (): void => {
-    const firstFocus = hasTouchKeyboard || row.hidden ? panel : input
+    const firstFocus = hasTouchKeyboard || form.hidden ? panel : input
     firstFocus.focus({ preventScroll: true })
   }
 
@@ -182,12 +181,11 @@ function setUp(box: HTMLElement): void {
     const focused = document.activeElement
     const isFull = earlier.length === MAX_QUESTIONS_PER_CHAT
     const hasStarted = earlier.length > 0
-    label.textContent = hasStarted ? FOLLOW_UP_LABEL : FIRST_QUESTION_LABEL
-    label.hidden = isFull
-    row.hidden = isFull
+    input.placeholder = hasStarted ? FOLLOW_UP_PLACEHOLDER : FIRST_PLACEHOLDER
+    form.hidden = isFull
     limit.hidden = !isFull
     suggestion.hidden = hasStarted
-    newChatButton.hidden = !hasStarted
+    headerNewChat.hidden = !hasStarted || isFull
     if (focused?.closest('[hidden]')) {
       focusFirst()
     }
@@ -198,17 +196,20 @@ function setUp(box: HTMLElement): void {
     const turn = element('div')
     turn.className = 'ask__turn'
     const asked = element('p', question)
-    asked.className = 'ask__asked'
+    asked.className = 'ask__bubble ask__bubble--reader'
     const result = element('div')
-    result.className = 'ask__result'
-    result.append(element('p', 'Reading the article…'))
+    result.className = 'ask__bubble ask__result'
+    const waiting = element('p')
+    waiting.className = 'ask__waiting'
+    waiting.append(element('span', 'Reading the article…'), element('i'), element('i'), element('i'))
+    result.append(waiting)
     turn.append(asked, result)
     chat.append(turn)
     return turn
   }
 
   const scrollToTurn = (turn: HTMLElement): void => {
-    panel.scrollTop = turn.offsetTop - header.offsetHeight
+    messages.scrollTop = turn.offsetTop
   }
 
   const showError = (turn: HTMLElement, message: string): void => {
@@ -216,13 +217,15 @@ function setUp(box: HTMLElement): void {
     error.className = 'ask__error'
     turn.classList.add('ask__turn--failed')
     turn.querySelector('.ask__result')!.replaceChildren(error)
+    if (!input.value) {
+      input.value = turn.querySelector('.ask__bubble--reader')!.textContent!
+    }
   }
 
   const ask = async (question: string): Promise<void> => {
     setWaiting(true)
     answerId = ''
     rating.hidden = true
-    answeredBy.hidden = true
     const turn = addToChat(question)
     scrollToTurn(turn)
     try {
@@ -234,12 +237,8 @@ function setUp(box: HTMLElement): void {
       const { answer_id, answer, model } = await response.json()
       turn.querySelector('.ask__result')!.replaceChildren(renderMarkdown(answer))
       earlier.push({ question, answer })
-      if (input.value.trim() === question) {
-        input.value = ''
-      }
       showForm()
       answeredBy.textContent = `Answered by ${model}`
-      answeredBy.hidden = false
       answerId = answer_id
       setRating(null)
       rating.hidden = false
@@ -256,7 +255,6 @@ function setUp(box: HTMLElement): void {
     answerId = ''
     chat.replaceChildren()
     rating.hidden = true
-    answeredBy.hidden = true
     input.value = ''
     showForm()
     focusFirst()
@@ -288,20 +286,22 @@ function setUp(box: HTMLElement): void {
       if (hasTouchKeyboard) {
         input.blur()
       }
+      input.value = ''
       ask(question)
     }
   })
   suggestion.addEventListener('click', () => {
     if (!isWaiting) {
-      input.value = suggestion.textContent!.trim()
-      form.requestSubmit()
+      ask(suggestion.textContent!.trim())
     }
   })
-  newChatButton.addEventListener('click', () => {
-    if (!isWaiting) {
-      startNewChat()
-    }
-  })
+  newChatButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      if (!isWaiting) {
+        startNewChat()
+      }
+    }),
+  )
   thumbs.forEach((thumb) =>
     thumb.addEventListener('click', () => {
       if (!isRated) {
