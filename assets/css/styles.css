@@ -396,6 +396,14 @@ article img {
   max-width: 100%;
   height: auto;
 }
+article figure {
+  margin: 1.5rem 0;
+}
+article figcaption {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
 .image--light {
   display: var(--light-image-display);
 }
