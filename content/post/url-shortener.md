@@ -6,7 +6,6 @@ excerpt: In this article, I turn the classic URL shortener system design questio
 url: url-shortener
 canonical: true
 shareImage: /img/url-shortener/architecture.png
-twitterLink:
 extraContent:
 ---
 
