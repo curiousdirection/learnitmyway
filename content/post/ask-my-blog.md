@@ -5,7 +5,6 @@ date: 2027-01-02
 excerpt: In this article, I share how I built an AI chat that answers questions about my blog articles and how I tested the answers.
 url: ask-my-blog
 canonical: true
-twitterLink:
 extraContent:
 ---
 
