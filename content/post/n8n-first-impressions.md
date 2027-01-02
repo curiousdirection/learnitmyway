@@ -6,7 +6,6 @@ excerpt: In this article, I share my first impressions of n8n after building a w
 url: n8n-first-impressions
 canonical: true
 shareImage: /img/n8n/slack-digest.png
-twitterLink:
 extraContent:
 ---
 
